@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>imagine.io — Navbar</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font), sans-serif;
+      font-size: var(--text-body-size);
+      line-height: var(--text-body-lh);
+      color: var(--text-default-body);
+      background: #0e0e0e;
+      -webkit-font-smoothing: antialiased;
+      min-height: 200vh;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { display: block; }
+    button { cursor: pointer; border: none; background: none; font: inherit; padding: 0; }
+
+
+    /* ═══════════════════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════════════════ */
+
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      background: #141414;
+      backdrop-filter: blur(11.25px);
+      -webkit-backdrop-filter: blur(11.25px);
+    }
+
+    .nav__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      padding: 12px 24px;
+      box-sizing: content-box;
+    }
+
+    /* ─── Left: Logo + nav links ─── */
+    .nav__left {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ─── Logo ─── */
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding: 10px 0;
+    }
+    .nav__logo img { height: 24px; width: auto; display: block; }
+
+    /* ─── Nav list ─── */
+    .nav__list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Pill item (both trigger and plain link) */
+    .nav__pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: #ffffff;
+      white-space: nowrap;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .nav__pill:hover,
+    .nav__item.is-open .nav__pill {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    /* ─── Right: CTA buttons ─── */
+    .nav__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav__login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav__login:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav__book-demo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: #fbfbfb;
+      background: #ff4e03;
+      white-space: nowrap;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .nav__book-demo:hover { background: #e04500; }
+
+    /* ─── Hamburger (mobile) ─── */
+    .nav__burger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 36px; height: 36px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .nav__burger-bar {
+      display: block;
+      width: 100%; height: 1.5px;
+      background: rgba(255, 255, 255, 0.80);
+      border-radius: 2px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+      transform-origin: center;
+    }
+    .nav__burger.is-open .nav__burger-bar:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav__burger.is-open .nav__burger-bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav__burger.is-open .nav__burger-bar:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+
+    /* ═══════════════════════════════════════════════════════
+       DROPDOWN PANELS
+    ═══════════════════════════════════════════════════════ */
+
+    .nav__dropdown {
+      position: fixed;
+      top: 68px; /* navbar height */
+      left: 0; right: 0;
+      background: #141414;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+      /* Hidden state */
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+
+      /* Animation */
+      transition:
+        opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav__item.is-open .nav__dropdown {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav__dropdown-inner {
+      padding: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+
+    /* ─── Products: 4 image cards ─── */
+
+    .dropdown-products {
+      display: flex;
+      gap: 8px;
+    }
+
+    .product-card {
+      flex: 1;
+      height: 380px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+    }
+
+    .product-card__img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .product-card:hover .product-card__img { transform: scale(1.04); }
+
+    .product-card__overlay {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 50%);
+    }
+
+    .product-card__text {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .product-card__title {
+      font-family: var(--font), sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.18px;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+    .product-card__desc {
+      font-family: var(--font), sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.14px;
+      color: rgba(255, 255, 255, 0.70);
+      line-height: 1.4;
+    }
+
+    .product-card__bottom {
+      padding: 16px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .product-card:hover .product-card__bottom {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .product-card__explore {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #363636;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: #fbfbfb;
+      line-height: 1.4;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .product-card__explore:hover { background: #444444; }
+
+
+    /* ─── Solutions & Resources: 2-col text list ─── */
+
+    .dropdown-text-cols {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0 0 0;
+    }
+
+    .dropdown-text-cols-inner {
+      display: flex;
+      gap: 40px;
+      flex: 1;
+      max-width: 720px;
+    }
+
+    .dropdown-text-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropdown-text-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      color: #ffffff;
+      line-height: 1.4;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .dropdown-text-link:hover { background: rgba(255, 255, 255, 0.07); }
+
+    .dropdown-text-link span { flex: 1; min-width: 0; }
+
+    .dropdown-text-link .arrow-icon {
+      width: 24px; height: 24px;
+      flex-shrink: 0;
+      opacity: 0.4;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .dropdown-text-link:hover .arrow-icon {
+      opacity: 1;
+      transform: translateX(2px);
+    }
+
+
+    /* ─── Industries: 5 × 2 image grid ─── */
+
+    .dropdown-industries {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .industries-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .industry-card {
+      flex: 1;
+      height: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+    }
+
+    .industry-card__img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .industry-card:hover .industry-card__img { transform: scale(1.04); }
+
+    .industry-card__overlay {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%);
+    }
+
+    .industry-card__label-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .industry-card__title {
+      flex: 1;
+      font-family: var(--font), sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.18px;
+      color: #ffffff;
+      line-height: 1.4;
+      min-width: 0;
+    }
+
+    .industry-card .arrow-icon {
+      width: 24px; height: 24px;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .industry-card:hover .arrow-icon {
+      opacity: 1;
+      transform: translateX(2px);
+    }
+
+
+    /* ─── Backdrop ─── */
+    .nav__backdrop {
+      position: fixed;
+      inset: 68px 0 0 0;
+      z-index: 199;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: none;
+      transition: background 0.22s ease;
+    }
+    .nav__backdrop.is-visible {
+      background: rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+
+
+    /* ─── Mobile drawer ─── */
+    .nav__mobile {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .nav__mobile.is-open { max-height: 600px; }
+
+    .nav__mobile-links {
+      padding: 12px 24px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .nav__mobile-links a {
+      display: block;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      transition: color 0.15s;
+    }
+    .nav__mobile-links a:last-child { border-bottom: none; }
+    .nav__mobile-links a:hover { color: #ffffff; }
+
+    .nav__mobile-cta {
+      padding: 16px 24px 24px;
+      display: flex;
+      gap: 8px;
+    }
+    .nav__mobile-login {
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav__mobile-login:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .nav__list { display: none; }
+      .nav__right { display: none; }
+      .nav__burger { display: flex; }
+    }
+
+
+    /* ═══════════════════════════════════════════════════════
+       DEMO HERO
+    ═══════════════════════════════════════════════════════ */
+
+    .hero {
+      padding-top: 68px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding-left: 40px;
+      padding-right: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0a0805 0%, #141210 40%, #1a1612 100%);
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+    }
+
+    .hero__label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ec4e0b;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: 60px;
+      line-height: 72px;
+      letter-spacing: -2px;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .hero__body {
+      font-size: 20px;
+      line-height: 28px;
+      color: rgba(255, 255, 255, 0.55);
+      max-width: 480px;
+      margin-bottom: 40px;
+    }
+
+    .hero__cta {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-family: var(--font), sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: #ff4e03;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #e04500; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+    }
+
+  </style>
+</head>
+<body>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════════ -->
+<nav class="nav" id="nav">
+
+  <div class="nav__bar">
+
+    <!-- Left: Logo + nav links -->
+    <div class="nav__left">
+
+      <!-- Logo -->
+      <a class="nav__logo" href="#">
+        <img src="assets/logos/Horizontal.svg" alt="imagine.io">
+      </a>
+
+      <!-- Desktop nav list -->
+      <ul class="nav__list">
+
+        <!-- Products -->
+        <li class="nav__item" data-menu="products">
+          <button class="nav__pill" aria-expanded="false">Products</button>
+          <div class="nav__dropdown" role="region" aria-label="Products menu">
+            <div class="nav__dropdown-inner">
+              <div class="dropdown-products">
+
+                <a href="#" class="product-card">
+                  <img class="product-card__img" src="assets/images/products/configurators.png" alt="Configurators">
+                  <div class="product-card__overlay">
+                    <div class="product-card__text">
+                      <p class="product-card__title">Configurators</p>
+                      <p class="product-card__desc">Interactive product experiences for complex products. Let customers explore options, customize in real time, and buy with confidence.</p>
+                    </div>
+                    <div class="product-card__bottom">
+                      <span class="product-card__explore">Explore</span>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#" class="product-card">
+                  <img class="product-card__img" src="assets/images/products/mattress-builder.png" alt="Mattress Builder">
+                  <div class="product-card__overlay">
+                    <div class="product-card__text">
+                      <p class="product-card__title">Mattress Builder</p>
+                      <p class="product-card__desc">Control construction, manage variations, and generate every asset for mattress catalogs at scale.</p>
+                    </div>
+                    <div class="product-card__bottom">
+                      <span class="product-card__explore">Explore</span>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#" class="product-card">
+                  <img class="product-card__img" src="assets/images/products/ai-automations.png" alt="AI Automations">
+                  <div class="product-card__overlay">
+                    <div class="product-card__text">
+                      <p class="product-card__title">AI Automations</p>
+                      <p class="product-card__desc">Generate images, videos, and product content automatically with AI-powered workflows and agents.</p>
+                    </div>
+                    <div class="product-card__bottom">
+                      <span class="product-card__explore">Explore</span>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#" class="product-card">
+                  <img class="product-card__img" src="assets/images/products/physical-ai.png" alt="Physical AI">
+                  <div class="product-card__overlay">
+                    <div class="product-card__text">
+                      <p class="product-card__title">Physical AI</p>
+                      <p class="product-card__desc">Create structured product environments for simulation, robotics, and next generation spatial applications.</p>
+                    </div>
+                    <div class="product-card__bottom">
+                      <span class="product-card__explore">Explore</span>
+                    </div>
+                  </div>
+                </a>
+
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Solutions -->
+        <li class="nav__item" data-menu="solutions">
+          <button class="nav__pill" aria-expanded="false">Solutions</button>
+          <div class="nav__dropdown" role="region" aria-label="Solutions menu">
+            <div class="nav__dropdown-inner">
+              <div class="dropdown-text-cols">
+                <div class="dropdown-text-cols-inner">
+                  <div class="dropdown-text-col">
+                    <a href="#" class="dropdown-text-link">
+                      <span>Marketing</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Photography</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>CGI Management</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Design</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                  </div>
+                  <div class="dropdown-text-col">
+                    <a href="#" class="dropdown-text-link">
+                      <span>NPD</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Sales</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Shopify</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>eCommerce</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Industries -->
+        <li class="nav__item" data-menu="industries">
+          <button class="nav__pill" aria-expanded="false">Industries</button>
+          <div class="nav__dropdown" role="region" aria-label="Industries menu">
+            <div class="nav__dropdown-inner">
+              <div class="dropdown-industries">
+
+                <!-- Row 1 -->
+                <div class="industries-row">
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/appliances.png" alt="Appliances">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Appliances</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/accessories.png" alt="Accessories">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Accessories</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/bath.png" alt="Bath">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Bath</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/commercial.png" alt="Commercial">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Commercial</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/furniture.png" alt="Furniture">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Furniture</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="industries-row">
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/lighting.png" alt="Lighting">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Lighting</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/mattresses.png" alt="Mattresses">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Mattresses</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/outdoor.png" alt="Outdoor">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Outdoor</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/physical-ai.png" alt="Physical AI">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">Physical AI</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                  <a href="#" class="industry-card">
+                    <img class="industry-card__img" src="assets/images/industries/see-all.png" alt="See all industries">
+                    <div class="industry-card__overlay">
+                      <div class="industry-card__label-row">
+                        <span class="industry-card__title">See all industries</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Resources -->
+        <li class="nav__item" data-menu="resources">
+          <button class="nav__pill" aria-expanded="false">Resources</button>
+          <div class="nav__dropdown" role="region" aria-label="Resources menu">
+            <div class="nav__dropdown-inner">
+              <div class="dropdown-text-cols">
+                <div class="dropdown-text-cols-inner">
+                  <div class="dropdown-text-col">
+                    <a href="#" class="dropdown-text-link">
+                      <span>Blog</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Webinar</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>News &amp; Press</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Catalog</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                  </div>
+                  <div class="dropdown-text-col">
+                    <a href="#" class="dropdown-text-link">
+                      <span>Success Stories</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Events</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Whitepaper</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <a href="#" class="dropdown-text-link">
+                      <span>Changelog</span>
+                      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Plain links -->
+        <li class="nav__item"><a href="#" class="nav__pill">Pricing</a></li>
+        <li class="nav__item"><a href="#" class="nav__pill">Enterprise</a></li>
+        <li class="nav__item"><a href="#" class="nav__pill">Partners</a></li>
+
+      </ul>
+    </div>
+
+    <!-- Desktop CTA -->
+    <div class="nav__right">
+      <a href="#" class="nav__login">Log in</a>
+      <a href="#" class="nav__book-demo">Book a demo</a>
+    </div>
+
+    <!-- Hamburger (mobile) -->
+    <button class="nav__burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+      <span class="nav__burger-bar"></span>
+      <span class="nav__burger-bar"></span>
+      <span class="nav__burger-bar"></span>
+    </button>
+
+  </div>
+
+  <!-- Mobile drawer -->
+  <div class="nav__mobile" id="nav-mobile" aria-hidden="true">
+    <ul class="nav__mobile-links">
+      <li><a href="#">Products</a></li>
+      <li><a href="#">Solutions</a></li>
+      <li><a href="#">Industries</a></li>
+      <li><a href="#">Resources</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">Enterprise</a></li>
+      <li><a href="#">Partners</a></li>
+    </ul>
+    <div class="nav__mobile-cta">
+      <a href="#" class="nav__mobile-login">Log in</a>
+      <a href="#" class="nav__book-demo">Book a demo</a>
+    </div>
+  </div>
+
+</nav>
+
+<!-- Backdrop overlay -->
+<div class="nav__backdrop" id="nav-backdrop"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO (demo content)
+═══════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__content">
+    <p class="hero__label">imagine.io</p>
+    <h1>Configure products.<br>Generate content.<br>Scale with AI.</h1>
+    <p class="hero__body">Build interactive product experiences, generate images, video, and AR content, and automate workflows with AI agents.</p>
+    <div class="hero__cta">
+      <a href="#" class="btn btn-primary">Book a demo</a>
+      <a href="#" class="btn btn-ghost">Explore Platform</a>
+    </div>
+  </div>
+</section>
+
+
+<script>
+(function () {
+  var nav      = document.getElementById('nav');
+  var backdrop = document.getElementById('nav-backdrop');
+  var burger   = document.getElementById('nav-burger');
+  var mobile   = document.getElementById('nav-mobile');
+  var items    = nav.querySelectorAll('.nav__item[data-menu]');
+  var openItem = null;
+  var closeTimer = null;
+  var CLOSE_DELAY = 140;
+
+  function openMenu(item) {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    if (openItem && openItem !== item) {
+      /* Instant switch — no delay when swapping between menus */
+      openItem.classList.remove('is-open');
+      openItem.querySelector('.nav__pill').setAttribute('aria-expanded', 'false');
+    }
+    openItem = item;
+    item.classList.add('is-open');
+    item.querySelector('.nav__pill').setAttribute('aria-expanded', 'true');
+    backdrop.classList.add('is-visible');
+  }
+
+  function closeMenu(immediate) {
+    if (!openItem) return;
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    var item = openItem;
+    function doClose() {
+      item.classList.remove('is-open');
+      item.querySelector('.nav__pill').setAttribute('aria-expanded', 'false');
+      if (openItem === item) {
+        openItem = null;
+        backdrop.classList.remove('is-visible');
+      }
+    }
+    if (immediate) { doClose(); }
+    else { closeTimer = setTimeout(doClose, CLOSE_DELAY); }
+  }
+
+  items.forEach(function (item) {
+    var trigger  = item.querySelector('.nav__pill');
+    var dropdown = item.querySelector('.nav__dropdown');
+
+    item.addEventListener('mouseenter', function () { openMenu(item); });
+    item.addEventListener('mouseleave', function () { closeMenu(false); });
+
+    trigger.addEventListener('click', function () {
+      if (item.classList.contains('is-open')) { closeMenu(true); }
+      else { openMenu(item); }
+    });
+
+    if (dropdown) {
+      dropdown.addEventListener('mouseenter', function () {
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      });
+      dropdown.addEventListener('mouseleave', function () { closeMenu(false); });
+    }
+  });
+
+  backdrop.addEventListener('click', function () { closeMenu(true); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu(true);
+  });
+
+  /* Hamburger */
+  burger.addEventListener('click', function () {
+    var open = mobile.classList.toggle('is-open');
+    burger.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    mobile.setAttribute('aria-hidden', String(!open));
+  });
+
+  mobile.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      mobile.classList.remove('is-open');
+      burger.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+      mobile.setAttribute('aria-hidden', 'true');
+    });
+  });
+}());
+</script>
+
+</body>
+</html>
